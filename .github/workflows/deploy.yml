@@ -1,0 +1,32 @@
+name: FitGuardian AI CI/CD Build Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Repository Code
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js Environment
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+
+    - name: Install Project Dependencies
+      run: npm install --legacy-peer-deps
+
+    - name: Compile Next.js Production Bundle
+      run: npm run build
+      env:
+        # Pass dummy keys during testing checks so next-router dynamic pages evaluate safely
+        NEXT_PUBLIC_FIREBASE_API_KEY: "dummy_actions_firebase_key"
+        NEXT_PUBLIC_FIREBASE_PROJECT_ID: "dummy-actions-project"
+        GEMINI_API_KEY: "dummy_actions_gemini_key"
